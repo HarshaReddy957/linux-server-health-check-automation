@@ -1,0 +1,20 @@
+# SSH keys
+*.pem
+*.key
+id_rsa
+id_rsa.pub
+
+# Ansible temporary files
+*.retry
+
+# Generated reports
+reports/*.html
+reports/*.csv
+
+# Secrets
+vault.yml
+secrets.yml
+
+# Python cache
+__pycache__/
+*.pyc

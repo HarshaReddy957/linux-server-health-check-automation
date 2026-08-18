@@ -1,0 +1,6 @@
+---
+# Linux server health check thresholds
+
+cpu_warning_threshold: 80
+memory_warning_threshold: 80
+disk_warning_threshold: 85

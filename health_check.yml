@@ -1,0 +1,64 @@
+---
+- name: Linux Server Health Check
+  hosts: linux_servers
+  become: true
+  gather_facts: true
+
+  tasks:
+
+    - name: Get CPU utilization
+      shell: |
+        top -bn1 | grep "Cpu(s)" | awk '{print 100 - $8}'
+      register: cpu_usage
+      changed_when: false
+
+    - name: Get memory utilization
+      shell: |
+        free | awk '/Mem:/ {printf "%.2f", ($3/$2)*100}'
+      register: memory_usage
+      changed_when: false
+
+    - name: Get disk utilization
+      shell: |
+        df -h / | awk 'NR==2 {print $5}'
+      register: disk_usage
+      changed_when: false
+
+    - name: Get server uptime
+      shell: |
+        uptime -p
+      register: server_uptime
+      changed_when: false
+
+    - name: Get load average
+      shell: |
+        cat /proc/loadavg | awk '{print $1, $2, $3}'
+      register: load_average
+      changed_when: false
+
+    - name: Get top 5 CPU consuming processes
+      shell: |
+        ps -eo pid,user,comm,%cpu,%mem --sort=-%cpu | head -n 6
+      register: top_processes
+      changed_when: false
+
+    - name: Create reports directory
+      delegate_to: localhost
+      become: false
+      file:
+        path: "./reports"
+        state: directory
+        mode: "0755"
+
+    - name: Generate HTML health report
+      delegate_to: localhost
+      become: false
+      template:
+        src: health_report.j2
+        dest: "./reports/{{ inventory_hostname }}_health_report.html"
+
+    - name: Display report location
+      delegate_to: localhost
+      become: false
+      debug:
+        msg: "Health report generated for {{ inventory_hostname }}"
